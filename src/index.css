@@ -1,0 +1,171 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap");
+
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+
+/* ============================= */
+/*        BLOOM THEME            */
+/* ============================= */
+
+@theme {
+  --color-primary: #003cff;
+  --color-primary-hover: #002ed1;
+  --color-primary-light: #e8efff;
+
+  --color-background: #ffffff;
+  --color-sidebar: #f7f8fc;
+
+  --color-heading: #101010;
+  --color-paragraph: #64748b;
+  --color-border: #e5e7eb;
+
+  --color-dark-background: #080f21;
+  --color-dark-card: #111a30;
+  --color-dark-border: #25304a;
+
+  --font-sans: "DM Sans", sans-serif;
+  --font-heading: "Playfair Display", serif;
+}
+
+
+/* ============================= */
+/*        GLOBAL STYLING         */
+/* ============================= */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-heading font-sans antialiased;
+
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+  }
+
+  .dark body {
+    @apply bg-dark-background text-white;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition: all 0.2s ease;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: #003cff;
+    color: white;
+  }
+}
+
+
+/* ============================= */
+/*      REUSABLE CLASSES         */
+/* ============================= */
+
+@layer components {
+  .page-heading {
+    @apply font-heading text-4xl md:text-5xl
+           lg:text-6xl font-bold tracking-tight;
+  }
+
+  .primary-btn {
+    @apply flex items-center justify-center gap-2
+           bg-primary text-white font-semibold
+           px-5 py-3 rounded-xl
+           hover:bg-primary-hover
+           active:scale-95;
+  }
+
+  .secondary-btn {
+    @apply flex items-center justify-center gap-2
+           border border-border rounded-xl
+           px-5 py-3 font-medium
+           hover:bg-gray-100
+           dark:border-dark-border
+           dark:hover:bg-dark-card;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-border
+           bg-transparent px-4 py-3
+           placeholder:text-gray-400
+           focus:border-primary
+           focus:ring-2 focus:ring-blue-100
+           dark:border-dark-border
+           dark:focus:ring-blue-900;
+  }
+
+  .dashboard-card {
+    @apply rounded-2xl border border-border
+           bg-white p-5
+           dark:bg-dark-card
+           dark:border-dark-border;
+  }
+
+  .page-container {
+    @apply w-full max-w-7xl mx-auto
+           px-5 py-6
+           md:px-8 md:py-8
+           lg:px-12 lg:py-10;
+  }
+
+  .section-title {
+    @apply text-xl md:text-2xl
+           font-bold tracking-tight;
+  }
+}
+
+
+/* ============================= */
+/*       CUSTOM SCROLLBAR        */
+/* ============================= */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
