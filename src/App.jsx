@@ -1,8 +1,13 @@
+import { lazy, Suspense } from "react";
+
 import {
   Routes,
   Route,
   Navigate,
+  Outlet,
 } from "react-router-dom";
+
+import { LoaderCircle } from "lucide-react";
 
 
 // Layout
@@ -10,22 +15,80 @@ import {
 import MainLayout from "./layouts/MainLayout";
 
 
-// Components
+// Protected Route
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
 
-// Pages
+// Lazy Loading Pages
 
-import Login from "./pages/Login";
-import Today from "./pages/Today";
-import AddHabit from "./pages/AddHabit";
-import MyHabits from "./pages/MyHabits";
-import EditHabit from "./pages/EditHabit";
-import HabitDetails from "./pages/HabitDetails";
-import Statistics from "./pages/Statistics";
-import Settings from "./pages/Settings";
+const Login = lazy(() => import("./pages/Login"));
 
+const Today = lazy(() => import("./pages/Today"));
+
+const MyHabits = lazy(() => import("./pages/MyHabits"));
+
+const AddHabit = lazy(() => import("./pages/AddHabit"));
+
+const EditHabit = lazy(() => import("./pages/EditHabit"));
+
+const HabitDetails = lazy(
+  () => import("./pages/HabitDetails")
+);
+
+const Statistics = lazy(
+  () => import("./pages/Statistics")
+);
+
+const Settings = lazy(() => import("./pages/Settings"));
+
+
+// Page Loading Component
+
+function PageLoader() {
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex flex-col items-center
+                 justify-center min-h-[60vh]
+                 gap-4"
+    >
+
+      <LoaderCircle
+        size={42}
+        strokeWidth={2}
+        className="text-primary animate-spin"
+      />
+
+      <p
+        className="text-sm font-medium
+                   text-paragraph dark:text-gray-400"
+      >
+        Loading Bloom...
+      </p>
+
+    </div>
+  );
+}
+
+
+// Lazy Page Wrapper
+
+function LazyPageLayout() {
+
+  return (
+    <Suspense fallback={<PageLoader />}>
+
+      <Outlet />
+
+    </Suspense>
+  );
+}
+
+
+// Main Application
 
 function App() {
 
@@ -36,7 +99,11 @@ function App() {
 
       <Route
         path="/login"
-        element={<Login />}
+        element={
+          <Suspense fallback={<PageLoader />}>
+            <Login />
+          </Suspense>
+        }
       />
 
 
@@ -46,40 +113,64 @@ function App() {
 
         <Route element={<MainLayout />}>
 
-          <Route
-            index
-            element={<Today />}
-          />
+          <Route element={<LazyPageLayout />}>
 
-          <Route
-            path="habits"
-            element={<MyHabits />}
-          />
+            {/* Today Dashboard */}
 
-          <Route
-            path="habits/add"
-            element={<AddHabit />}
-          />
+            <Route
+              index
+              element={<Today />}
+            />
 
-          <Route
-            path="habits/edit/:id"
-            element={<EditHabit />}
-          />
 
-          <Route
-            path="habits/:id"
-            element={<HabitDetails />}
-          />
+            {/* My Habits */}
 
-          <Route
-            path="statistics"
-            element={<Statistics />}
-          />
+            <Route
+              path="habits"
+              element={<MyHabits />}
+            />
 
-          <Route
-            path="settings"
-            element={<Settings />}
-          />
+
+            {/* Add Habit */}
+
+            <Route
+              path="habits/add"
+              element={<AddHabit />}
+            />
+
+
+            {/* Edit Habit */}
+
+            <Route
+              path="habits/edit/:id"
+              element={<EditHabit />}
+            />
+
+
+            {/* Habit Details */}
+
+            <Route
+              path="habits/:id"
+              element={<HabitDetails />}
+            />
+
+
+            {/* Statistics */}
+
+            <Route
+              path="statistics"
+              element={<Statistics />}
+            />
+
+
+            {/* Settings */}
+
+            <Route
+              path="settings"
+              element={<Settings />}
+            />
+
+          </Route>
 
         </Route>
 
