@@ -21,6 +21,8 @@ import Login from "./pages/Login";
 import Today from "./pages/Today";
 import AddHabit from "./pages/AddHabit";
 import MyHabits from "./pages/MyHabits";
+import EditHabit from "./pages/EditHabit";
+import HabitDetails from "./pages/HabitDetails";
 import Statistics from "./pages/Statistics";
 import Settings from "./pages/Settings";
 
@@ -44,67 +46,35 @@ function App() {
 
         <Route element={<MainLayout />}>
 
-          {/* Today Dashboard */}
-
           <Route
             index
             element={<Today />}
           />
-
-
-          {/* My Habits */}
 
           <Route
             path="habits"
             element={<MyHabits />}
           />
 
-
-          {/* Add Habit */}
-
           <Route
             path="habits/add"
             element={<AddHabit />}
           />
 
-
-          {/* Edit Habit */}
-
           <Route
             path="habits/edit/:id"
-            element={
-              <div>
-                <h1 className="page-heading">
-                  Edit habit
-                </h1>
-              </div>
-            }
+            element={<EditHabit />}
           />
-
-
-          {/* Habit Details */}
 
           <Route
             path="habits/:id"
-            element={
-              <div>
-                <h1 className="page-heading">
-                  Habit details
-                </h1>
-              </div>
-            }
+            element={<HabitDetails />}
           />
-
-
-          {/* Statistics */}
 
           <Route
             path="statistics"
             element={<Statistics />}
           />
-
-
-          {/* Settings */}
 
           <Route
             path="settings"
