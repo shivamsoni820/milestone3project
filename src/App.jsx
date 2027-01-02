@@ -21,6 +21,7 @@ import Login from "./pages/Login";
 import Today from "./pages/Today";
 import AddHabit from "./pages/AddHabit";
 import MyHabits from "./pages/MyHabits";
+import EditHabit from "./pages/EditHabit";
 import Statistics from "./pages/Statistics";
 import Settings from "./pages/Settings";
 
@@ -72,13 +73,7 @@ function App() {
 
           <Route
             path="habits/edit/:id"
-            element={
-              <div>
-                <h1 className="page-heading">
-                  Edit habit
-                </h1>
-              </div>
-            }
+            element={<EditHabit />}
           />
 
 
