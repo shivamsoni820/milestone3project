@@ -39,6 +39,8 @@ import useStreak from "../hooks/useStreak";
 
 import EmptyState from "../components/EmptyState";
 
+import MonthlyCalendar from "../components/MonthlyCalendar";
+
 import {
   getHabitPercentage,
   getWeeklyHistory,
@@ -104,7 +106,7 @@ function HabitDetails() {
   } = useHabits();
 
 
-  // Get Habit Details
+  // Get Habit Data
 
   const habit = getHabitById(id);
 
@@ -114,7 +116,7 @@ function HabitDetails() {
   const { currentStreak, bestStreak } = useStreak(habit);
 
 
-  // Handle Invalid Habit ID
+  // Invalid Habit ID
 
   if (!habit) {
 
@@ -130,7 +132,7 @@ function HabitDetails() {
   }
 
 
-  // Get Habit Icon and Color
+  // Get Icon and Color
 
   const Icon = habitIcons[habit.icon] || Target;
 
@@ -138,7 +140,7 @@ function HabitDetails() {
     habitColors[habit.color] || habitColors.blue;
 
 
-  // Calculate Statistics
+  // Habit Statistics
 
   const completionRate = getHabitPercentage(habit, 30);
 
@@ -157,7 +159,7 @@ function HabitDetails() {
           .join(", ");
 
 
-  // Format Creation Date
+  // Creation Date
 
   const createdDate = new Date(
     habit.createdAt
@@ -168,7 +170,7 @@ function HabitDetails() {
   });
 
 
-  // Archive or Restore Habit
+  // Archive and Restore Habit
 
   const handleArchive = () => {
 
@@ -221,17 +223,9 @@ function HabitDetails() {
 
   return (
     <motion.div
-      initial={{
-        opacity: 0,
-        y: 15,
-      }}
-      animate={{
-        opacity: 1,
-        y: 0,
-      }}
-      transition={{
-        duration: 0.3,
-      }}
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
       className="w-full"
     >
 
@@ -263,7 +257,7 @@ function HabitDetails() {
                    gap-6"
       >
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
 
           {/* Habit Icon */}
 
@@ -306,7 +300,7 @@ function HabitDetails() {
 
         {/* Action Buttons */}
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
 
           {!habit.isArchived && (
 
@@ -356,7 +350,7 @@ function HabitDetails() {
       </div>
 
 
-      {/* Habit Creation Date */}
+      {/* Creation Date */}
 
       <p
         className="mt-5 text-sm
@@ -419,7 +413,7 @@ function HabitDetails() {
       </div>
 
 
-      {/* Completion Progress */}
+      {/* Completion Rate */}
 
       <section className="dashboard-card mt-7">
 
@@ -451,7 +445,7 @@ function HabitDetails() {
         </div>
 
 
-        {/* Progress Bar */}
+        {/* Animated Progress Bar */}
 
         <div
           role="progressbar"
@@ -466,7 +460,9 @@ function HabitDetails() {
 
           <motion.div
             initial={{ width: 0 }}
-            animate={{ width: `${completionRate}%` }}
+            animate={{
+              width: `${completionRate}%`,
+            }}
             transition={{ duration: 0.8 }}
             className="h-full bg-primary rounded-full"
           />
@@ -519,6 +515,8 @@ function HabitDetails() {
                 </span>
 
 
+                {/* Completion Status */}
+
                 <div
                   title={`${item.date} - ${item.status}`}
                   className={`w-8 h-8 sm:w-12 sm:h-12
@@ -565,6 +563,12 @@ function HabitDetails() {
         </div>
 
       </section>
+
+
+      {/* Monthly Calendar */}
+
+      <MonthlyCalendar habit={habit} />
+
 
     </motion.div>
   );
