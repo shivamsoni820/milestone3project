@@ -1,98 +1,139 @@
-import {
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { ArrowLeft, TriangleAlert } from "lucide-react";
+
+import { motion } from "framer-motion";
+
+import { toast } from "sonner";
+
+import { useHabits } from "../context/HabitContext";
+
+import HabitForm from "../components/HabitForm";
+
+import EmptyState from "../components/EmptyState";
 
 
-// Layout
+function EditHabit() {
 
-import MainLayout from "./layouts/MainLayout";
+  const { id } = useParams();
 
+  const navigate = useNavigate();
 
-// Components
-
-import ProtectedRoute from "./components/ProtectedRoute";
-
-
-// Pages
-
-import Login from "./pages/Login";
-import Today from "./pages/Today";
-import AddHabit from "./pages/AddHabit";
-import MyHabits from "./pages/MyHabits";
-import EditHabit from "./pages/EditHabit";
-import Statistics from "./pages/Statistics";
-import Settings from "./pages/Settings";
+  const { getHabitById, updateHabit } = useHabits();
 
 
-function App() {
+  // Get Existing Habit
+
+  const habit = getHabitById(id);
+
+
+  // Update Habit
+
+  const handleUpdateHabit = (updatedData) => {
+
+    updateHabit(id, updatedData);
+
+    toast.success("Habit updated successfully!");
+
+    navigate("/habits", { replace: true });
+  };
+
+
+  // Invalid Habit ID
+
+  if (!habit) {
+
+    return (
+      <EmptyState
+        title="Habit not found"
+        description="This habit does not exist or has been deleted."
+        buttonText="Back to My Habits"
+        buttonLink="/habits"
+        icon={TriangleAlert}
+      />
+    );
+  }
+
+
+  // Archived Habit Check
+
+  if (habit.isArchived) {
+
+    return (
+      <EmptyState
+        title="Habit is archived"
+        description="Restore this habit before editing it."
+        buttonText="Back to My Habits"
+        buttonLink="/habits"
+        icon={TriangleAlert}
+      />
+    );
+  }
+
 
   return (
-    <Routes>
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="w-full max-w-3xl"
+    >
 
-      {/* Public Route */}
+      {/* Back Button */}
 
-      <Route path="/login" element={<Login />} />
+      <button
+        type="button"
+        onClick={() => navigate("/habits")}
+        aria-label="Back to My Habits"
+        className="flex items-center justify-center
+                   w-11 h-11 rounded-xl
+                   border border-border
+                   dark:border-dark-border
+                   hover:bg-primary-light
+                   hover:text-primary
+                   dark:hover:bg-blue-950
+                   transition-all duration-200
+                   mb-6"
+      >
 
+        <ArrowLeft size={22} />
 
-      {/* Protected Routes */}
-
-      <Route element={<ProtectedRoute />}>
-
-        <Route element={<MainLayout />}>
-
-          <Route index element={<Today />} />
-
-          <Route
-            path="habits"
-            element={<MyHabits />}
-          />
-
-          <Route
-            path="habits/add"
-            element={<AddHabit />}
-          />
-
-          <Route
-            path="habits/edit/:id"
-            element={<EditHabit />}
-          />
-
-          <Route
-            path="habits/:id"
-            element={
-              <h1 className="page-heading">
-                Habit details
-              </h1>
-            }
-          />
-
-          <Route
-            path="statistics"
-            element={<Statistics />}
-          />
-
-          <Route
-            path="settings"
-            element={<Settings />}
-          />
-
-        </Route>
-
-      </Route>
+      </button>
 
 
-      {/* Unknown Route */}
+      {/* Page Heading */}
 
-      <Route
-        path="*"
-        element={<Navigate to="/" replace />}
+      <div
+        className="border-b border-border
+                   dark:border-dark-border pb-6"
+      >
+
+        <h1 className="page-heading">
+          Edit habit
+        </h1>
+
+        <p
+          className="text-paragraph dark:text-gray-400
+                     text-sm sm:text-base mt-3"
+        >
+          Update your habit details, goals and schedule.
+        </p>
+
+      </div>
+
+
+      {/* Habit Form */}
+
+      <HabitForm
+        key={habit.id}
+        initialData={habit}
+        onSubmit={handleUpdateHabit}
+        buttonText="Save changes"
       />
 
-    </Routes>
+    </motion.div>
   );
 }
 
 
-export default App;
+export default EditHabit;
