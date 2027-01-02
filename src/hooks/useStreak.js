@@ -18,9 +18,10 @@ function useStreak(habit) {
 
   const streakData = useMemo(() => {
 
-    // Agar habit available nahi hai
+    // Handle Missing Habit
 
-    if (!habit) {
+    if (!habit || !habit.createdAt) {
+
       return {
         currentStreak: 0,
         bestStreak: 0,
@@ -28,10 +29,10 @@ function useStreak(habit) {
     }
 
 
-    // Completed dates ko Set mein convert karna
+    // Get Completed Dates
 
     const completedDates = new Set(
-      habit.completedDates
+      habit.completedDates || []
     );
 
 
@@ -40,7 +41,7 @@ function useStreak(habit) {
     let bestStreak = 0;
 
 
-    // Habit creation date
+    // Habit Creation Date
 
     let currentDate = new Date(habit.createdAt);
 
@@ -49,42 +50,59 @@ function useStreak(habit) {
 
     // Today's Date
 
-    const endDate = new Date(`${today}T00:00:00`);
+    const endDate = new Date(
+      `${today}T00:00:00`
+    );
 
 
-    // Creation date se aaj tak check karna
+    // Calculate Streak
 
     while (currentDate <= endDate) {
 
       const date = formatDate(currentDate);
 
 
-      // Sirf scheduled days check karna
+      // Check Scheduled and Archived Dates
 
-      if (isHabitScheduled(habit, date)) {
+      const scheduled = isHabitScheduled(
+        habit,
+        date
+      );
 
-        if (completedDates.has(date)) {
 
-          currentStreak++;
+      // Skip Unscheduled and Archived Days
 
+      if (!scheduled) {
 
-          // Best streak update karna
+        currentDate = addDays(currentDate, 1);
 
-          bestStreak = Math.max(
-            currentStreak,
-            bestStreak
-          );
-
-        } else if (date !== today) {
-
-          // Missed day par streak reset
-
-          currentStreak = 0;
-        }
+        continue;
       }
 
 
-      // Next day
+      // Check Completed Habit
+
+      if (completedDates.has(date)) {
+
+        currentStreak++;
+
+
+        // Update Best Streak
+
+        bestStreak = Math.max(
+          currentStreak,
+          bestStreak
+        );
+
+      } else if (date !== today) {
+
+        // Reset Streak on Missed Day
+
+        currentStreak = 0;
+      }
+
+
+      // Move to Next Date
 
       currentDate = addDays(currentDate, 1);
     }

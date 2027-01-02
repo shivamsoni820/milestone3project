@@ -2,11 +2,20 @@ import { createContext, useContext } from "react";
 
 import useLocalStorage from "../hooks/useLocalStorage";
 
+import {
+  getToday,
+  isFutureDate,
+} from "../utils/dateUtils";
+
+import { isHabitScheduled } from "../utils/habitUtils";
+
 
 const HabitContext = createContext(null);
 
 
 export function HabitProvider({ children }) {
+
+  // LocalStorage Data
 
   const [habits, setHabits] = useLocalStorage(
     "bloom_habits",
@@ -24,27 +33,44 @@ export function HabitProvider({ children }) {
       createdAt: new Date().toISOString(),
       completedDates: [],
       isArchived: false,
+      archivedAt: null,
+      archiveHistory: [],
     };
 
-    setHabits((prev) => [...prev, newHabit]);
+    setHabits((prev) => [
+      ...prev,
+      newHabit,
+    ]);
   };
 
 
-  // Update Habit
+  // Update Existing Habit
 
   const updateHabit = (id, updatedData) => {
 
     setHabits((prev) =>
-      prev.map((habit) =>
-        habit.id === id
-          ? { ...habit, ...updatedData }
-          : habit
-      )
+      prev.map((habit) => {
+
+        if (habit.id !== id) {
+          return habit;
+        }
+
+        return {
+          ...habit,
+          name: updatedData.name,
+          icon: updatedData.icon,
+          color: updatedData.color,
+          goal: updatedData.goal,
+          unit: updatedData.unit,
+          frequency: updatedData.frequency,
+          days: updatedData.days,
+        };
+      })
     );
   };
 
 
-  // Delete Habit
+  // Delete Habit Permanently
 
   const deleteHabit = (id) => {
 
@@ -58,33 +84,78 @@ export function HabitProvider({ children }) {
 
   const archiveHabit = (id) => {
 
+    const today = getToday();
+
     setHabits((prev) =>
-      prev.map((habit) =>
-        habit.id === id
-          ? { ...habit, isArchived: true }
-          : habit
-      )
+      prev.map((habit) => {
+
+        if (habit.id !== id || habit.isArchived) {
+          return habit;
+        }
+
+        return {
+          ...habit,
+          isArchived: true,
+          archivedAt: today,
+        };
+      })
     );
   };
 
 
-  // Restore Habit
+  // Restore Archived Habit
 
   const restoreHabit = (id) => {
 
+    const today = getToday();
+
     setHabits((prev) =>
-      prev.map((habit) =>
-        habit.id === id
-          ? { ...habit, isArchived: false }
-          : habit
-      )
+      prev.map((habit) => {
+
+        if (habit.id !== id || !habit.isArchived) {
+          return habit;
+        }
+
+
+        // Get Previous Archive History
+
+        const history = habit.archiveHistory || [];
+
+
+        // Save Archive Period
+
+        const updatedHistory = habit.archivedAt
+          ? [
+              ...history,
+              {
+                start: habit.archivedAt,
+                end: today,
+              },
+            ]
+          : history;
+
+
+        return {
+          ...habit,
+          isArchived: false,
+          archivedAt: null,
+          archiveHistory: updatedHistory,
+        };
+      })
     );
   };
 
 
-  // Mark Habit Complete / Incomplete
+  // Complete or Incomplete Habit
 
   const toggleHabit = (id, date) => {
+
+    // Prevent Future Date Completion
+
+    if (isFutureDate(date)) {
+      return;
+    }
+
 
     setHabits((prev) =>
       prev.map((habit) => {
@@ -93,14 +164,41 @@ export function HabitProvider({ children }) {
           return habit;
         }
 
+
+        // Prevent Archived Habit Changes
+
+        if (habit.isArchived) {
+          return habit;
+        }
+
+
+        // Check Scheduled Date
+
+        if (!isHabitScheduled(habit, date)) {
+          return habit;
+        }
+
+
+        // Get Existing Completed Dates
+
+        const completedDates =
+          habit.completedDates || [];
+
+
         const isCompleted =
-          habit.completedDates.includes(date);
+          completedDates.includes(date);
+
+
+        // Toggle Completion
 
         const updatedDates = isCompleted
-          ? habit.completedDates.filter(
+
+          ? completedDates.filter(
               (item) => item !== date
             )
-          : [...habit.completedDates, date];
+
+          : [...completedDates, date];
+
 
         return {
           ...habit,
@@ -114,7 +212,10 @@ export function HabitProvider({ children }) {
   // Get Single Habit
 
   const getHabitById = (id) => {
-    return habits.find((habit) => habit.id === id);
+
+    return habits.find(
+      (habit) => habit.id === id
+    );
   };
 
 
@@ -131,6 +232,8 @@ export function HabitProvider({ children }) {
     (habit) => habit.isArchived
   );
 
+
+  // Context Provider
 
   return (
     <HabitContext.Provider
@@ -155,13 +258,14 @@ export function HabitProvider({ children }) {
 }
 
 
-// Custom Hook
+// Custom Habit Hook
 
 export function useHabits() {
 
   const context = useContext(HabitContext);
 
   if (!context) {
+
     throw new Error(
       "useHabits must be used inside HabitProvider"
     );
