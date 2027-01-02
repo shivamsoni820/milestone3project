@@ -8,12 +8,19 @@ import { Plus, CalendarDays } from "lucide-react";
 
 import { useHabits } from "../context/HabitContext";
 
+
+// Components
+
 import WeekCalendar from "../components/WeekCalendar";
 import ProgressCard from "../components/ProgressCard";
 import HabitCard from "../components/HabitCard";
 import ActivityHeatmap from "../components/ActivityHeatmap";
 import EmptyState from "../components/EmptyState";
 import Celebration from "../components/Celebration";
+import DailyQuote from "../components/DailyQuote";
+
+
+// Utility Functions
 
 import {
   getToday,
@@ -28,8 +35,6 @@ import {
 
 function Today() {
 
-  // Get Habits From Context
-
   const { activeHabits } = useHabits();
 
 
@@ -40,7 +45,7 @@ function Today() {
   );
 
 
-  // Celebration Popup State
+  // Celebration Popup
 
   const [showCelebration, setShowCelebration] =
     useState(false);
@@ -51,7 +56,7 @@ function Today() {
   const [today, setToday] = useState(getToday);
 
 
-  // Get Selected Date Habits
+  // Scheduled Habits
 
   const scheduledHabits = getScheduledHabits(
     activeHabits,
@@ -59,7 +64,7 @@ function Today() {
   );
 
 
-  // Calculate Daily Progress
+  // Daily Progress
 
   const progress = getDailyProgress(
     activeHabits,
@@ -97,23 +102,26 @@ function Today() {
 
     }, 60000);
 
+
     return () => clearInterval(timer);
 
   }, [today]);
 
 
-  // Show Celebration After Completing All Habits
+  // Show Celebration on 100% Completion
 
   useEffect(() => {
 
     const previous = previousProgress.current;
 
-    const isSameDate = previous.date === selectedDate;
+    const isSameDate =
+      previous.date === selectedDate;
 
     const completionIncreased =
       progress.completed > previous.completed;
 
-    const sameTotal = previous.total === progress.total;
+    const sameTotal =
+      previous.total === progress.total;
 
 
     if (
@@ -123,11 +131,10 @@ function Today() {
       completionIncreased &&
       progress.allCompleted
     ) {
+
       setShowCelebration(true);
     }
 
-
-    // Save Latest Progress
 
     previousProgress.current = {
       date: selectedDate,
@@ -144,14 +151,15 @@ function Today() {
   ]);
 
 
-  // Close Celebration Popup
+  // Close Celebration
 
   const handleCloseCelebration = () => {
+
     setShowCelebration(false);
   };
 
 
-  // Format Selected Date
+  // Format Dashboard Date
 
   const displayDate = getFullDate(
     new Date(`${selectedDate}T00:00:00`)
@@ -181,6 +189,7 @@ function Today() {
             {displayDate}
           </p>
 
+
           <h1 className="page-heading">
 
             {selectedDate === today
@@ -192,7 +201,7 @@ function Today() {
         </div>
 
 
-        {/* Add New Habit Button */}
+        {/* Add Habit Button */}
 
         <Link
           to="/habits/add"
@@ -225,7 +234,7 @@ function Today() {
       />
 
 
-      {/* Daily Progress Banner */}
+      {/* Progress Banner */}
 
       <ProgressCard progress={progress} />
 
@@ -276,6 +285,11 @@ function Today() {
       {/* Activity Heatmap */}
 
       <ActivityHeatmap />
+
+
+      {/* Daily Inspiration API */}
+
+      <DailyQuote />
 
 
       {/* Celebration Popup */}
